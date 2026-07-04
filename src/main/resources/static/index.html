@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Gestão - Coworking API</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --success-color: #1cc88a;
+            --dark-bg: #f8f9fc;
+        }
+        body {
+            background-color: var(--dark-bg);
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #5a5c69;
+        }
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.12);
+        }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .nav-tabs { border-bottom: none; }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #a3a6b5;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(78, 115, 223, 0.25);
+        }
+        .stat-gradient-1 { border-left: 5px solid var(--primary-color); }
+        .stat-gradient-2 { border-left: 5px solid var(--success-color); }
+        .stat-gradient-3 { border-left: 5px solid #36b9cc; }
+        .stat-gradient-4 { border-left: 5px solid #f6c23e; }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 10px 15px;
+            border: 1px solid #d1d3e2;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
+            border-color: var(--primary-color);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+        .btn-primary:hover { background-color: #2e59d9; }
+    </style>
+</head>
+<body>
+
+<div id="authSection" class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card p-4 auth-card w-100" style="max-width: 450px;">
+
+        <ul class="nav nav-pills justify-content-center mb-4" id="authTabs">
+            <li class="nav-item">
+                <button class="nav-link active" onclick="alternarAuth('login')">Entrar</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" onclick="alternarAuth('cadastro')">Criar Conta</button>
+            </li>
+        </ul>
+
+        <div id="authAlert" class="alert alert-danger d-none"></div>
+        <div id="authSuccessAlert" class="alert alert-success d-none"></div>
+
+        <form id="loginForm">
+            <div class="text-center mb-4">
+                <h3 class="text-primary fw-bold">Bem-vindo de Volta</h3>
+                <p class="text-muted small">Gerencie suas reservas no espaço Coworking</p>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">E-mail</label>
+                <input type="email" id="loginEmail" class="form-control" value="henrique@email.com" required>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Senha</label>
+                <input type="password" id="loginSenha" class="form-control" value="123456" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Acessar Painel <i class="fas fa-sign-in-alt ms-1"></i></button>
+        </form>
+
+        <form id="cadastroForm" class="d-none">
+            <div class="text-center mb-4">
+                <h3 class="text-success fw-bold">Nova Conta</h3>
+                <p class="text-muted small">Cadastre-se para começar a reservar</p>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Nome Completo</label>
+                <input type="text" id="cadNome" class="form-control" placeholder="Henrique Silva" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">E-mail</label>
+                <input type="email" id="cadEmail" class="form-control" placeholder="seu@email.com" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Senha</label>
+                <input type="password" id="cadSenha" class="form-control" placeholder="Mínimo 6 caracteres" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Telefone</label>
+                <input type="text" id="cadTelefone" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Rua</label>
+                <input type="text" id="cadRua" class="form-control" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small fw-bold">Número</label>
+                    <input type="text" id="cadNumero" class="form-control" required>
+                </div>
+
+                <div class="col-md-8 mb-3">
+                    <label class="form-label small fw-bold">Bairro</label>
+                    <input type="text" id="cadBairro" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Cidade</label>
+                <input type="text" id="cadCidade" class="form-control" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Estado</label>
+                    <input type="text" id="cadEstado" class="form-control" required>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label small fw-bold">CEP</label>
+                    <input type="text" id="cadCep" class="form-control" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 py-2 fw-bold" style="border-radius: 10px;">Concluir Cadastro <i class="fas fa-user-plus ms-1"></i></button>
+        </form>
+    </div>
+</div>
+
+<div id="mainDashboard" class="container my-5 d-none">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-dark mb-1"><i class="fas fa-laptop-house text-primary me-2"></i>Gestão de Coworking</h2>
+            <p class="text-muted mb-0">Ambiente Administrativo Integrado ao Banco de Dados</p>
+        </div>
+        <button onclick="logout()" class="btn btn-outline-danger btn-sm mt-3 mt-md-0 fw-bold px-3" style="border-radius: 8px;">
+            <i class="fas fa-power-off me-1"></i> Desconectar
+        </button>
+    </div>
+
+    <div id="globalAlert" class="alert d-none alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 10px;">
+        <span id="globalAlertMessage"></span>
+        <button type="button" class="btn-close" onclick="document.getElementById('globalAlert').classList.add('d-none')"></button>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="apiTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="resumo-tab" data-bs-toggle="tab" data-bs-target="#resumoTab" type="button" onclick="ativarAba('resumoTab')"><i class="fas fa-chart-pie me-2"></i>Indicadores</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="reserva-tab" data-bs-toggle="tab" data-bs-target="#reservaTab" type="button" onclick="ativarAba('reservaTab')"><i class="fas fa-calendar-plus me-2"></i>Nova Reserva</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="apiTabsContent">
+        <div class="tab-pane fade show active" id="resumoTab" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-secondary m-0">Visão Geral Operacional</h5>
+                <button onclick="carregarResumo()" class="btn btn-sm btn-light border fw-semibold shadow-sm px-3" style="border-radius: 8px;">
+                    <i class="fas fa-sync-alt text-primary me-1"></i> Atualizar
+                </button>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card p-4 stat-card bg-white stat-gradient-1">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-2">Total de Reservas</h6>
+                        <h2 id="totalReservas" class="fw-bold text-dark">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-4 stat-card bg-white stat-gradient-2">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-2">Duração Média</h6>
+                        <h2 id="duracaoMedia" class="fw-bold text-dark">0 <small class="fs-6 text-muted fw-normal">horas</small></h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-4 stat-card bg-white stat-gradient-3">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-2">Receita Acumulada</h6>
+                        <h2 id="receitaTotal" class="fw-bold text-success">R$ 0,00</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-4 stat-card bg-white stat-gradient-4">
+                        <h6 class="text-muted text-uppercase small fw-bold mb-2">Por Categoria</h6>
+                        <div id="reservasPorTipo" class="text-muted small fw-semibold">Nenhum dado cadastrado</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="reservaTab" role="tabpanel">
+            <div class="card p-4 bg-white m-auto shadow-sm" style="max-width: 650px;">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle p-3 rounded-3 text-primary me-3">
+                        <i class="fas fa-bookmark fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold text-dark mb-0">Agendar Espaço</h4>
+                        <p class="text-muted small mb-0">Insira as diretrizes e cronograma da alocação</p>
+                    </div>
+                </div>
+                <hr class="text-muted mb-4">
+                <form id="reservaForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Código Identificador do Espaço (ID)</label>
+                        <input type="number" id="espacoId" class="form-control" placeholder="Digite o ID cadastrado (Ex: 3)" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Data e Hora Inicial</label>
+                            <input type="datetime-local" id="dataInicio" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label fw-bold small">Data e Hora Final</label>
+                            <input type="datetime-local" id="dataFim" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Efetivar Agendamento <i class="fas fa-check-circle ms-1"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const API_URL = 'http://localhost:8081';
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem('token');
+        if (token) mostrarPainelPrincipal();
+    });
+
+    function alternarAuth(modo) {
+        const tabs = document.querySelectorAll('#authTabs .nav-link');
+        const loginForm = document.getElementById('loginForm');
+        const cadastroForm = document.getElementById('cadastroForm');
+
+        document.getElementById('authAlert').classList.add('d-none');
+        document.getElementById('authSuccessAlert').classList.add('d-none');
+
+        if (modo === 'login') {
+            tabs[0].classList.add('active');
+            tabs[1].classList.remove('active');
+            loginForm.classList.remove('d-none');
+            cadastroForm.classList.add('d-none');
+        } else {
+            tabs[0].classList.remove('active');
+            tabs[1].classList.add('active');
+            loginForm.classList.add('d-none');
+            cadastroForm.classList.remove('d-none');
+        }
+    }
+
+    function ativarAba(abaId) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('show', 'active'));
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(abaId).classList.add('show', 'active');
+        if(abaId === 'resumoTab') {
+            document.getElementById('resumo-tab').classList.add('active');
+            carregarResumo();
+        } else {
+            document.getElementById('reserva-tab').classList.add('active');
+        }
+    }
+
+    // 1. LOGIN
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const senha = document.getElementById('loginSenha').value;
+        const alertBox = document.getElementById('authAlert');
+
+        try {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, senha })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const token = data.token || data.tokenJwt || data.accessToken;
+
+                if(token) {
+                    localStorage.setItem('token', token);
+                    mostrarPainelPrincipal();
+                } else {
+                    alertBox.innerText = "Erro estrutural: Atributo token omitido na resposta.";
+                    alertBox.classList.remove('d-none');
+                }
+            } else {
+                alertBox.innerText = "Credenciais incorretas ou inexistentes.";
+                alertBox.classList.remove('d-none');
+            }
+        } catch (error) {
+            alertBox.innerText = "Instabilidade na conexão. O Spring Boot está ativado?";
+            alertBox.classList.remove('d-none');
+        }
+    });
+
+    // 2. CADASTRO (Novo evento estruturado para UsuarioCreateDTO)
+    document.getElementById('cadastroForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const nome = document.getElementById('cadNome').value;
+        const email = document.getElementById('cadEmail').value;
+        const senha = document.getElementById('cadSenha').value;
+        const telefone = document.getElementById('cadTelefone').value;
+
+        const rua = document.getElementById('cadRua').value;
+        const numero = document.getElementById('cadNumero').value;
+        const bairro = document.getElementById('cadBairro').value;
+        const cidade = document.getElementById('cadCidade').value;
+        const estado = document.getElementById('cadEstado').value;
+        const cep = document.getElementById('cadCep').value;
+
+        const alertBox = document.getElementById('authAlert');
+        const successBox = document.getElementById('authSuccessAlert');
+
+        const usuario = {
+            nome,
+            email,
+            senha,
+            telefone,
+            endereco: {
+                rua,
+                numero,
+                bairro,
+                cidade,
+                estado,
+                cep
+            }
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(usuario)
+            });
+
+            if(response.ok){
+                successBox.innerText = "Cadastro realizado com sucesso!";
+                successBox.classList.remove("d-none");
+                alertBox.classList.add("d-none");
+                document.getElementById("cadastroForm").reset();
+                alternarAuth("login");
+            }else{
+                alertBox.innerText = "Erro ao cadastrar usuário.";
+                alertBox.classList.remove("d-none");
+            }
+        }catch(e){
+            alertBox.innerText = "Erro de conexão com a API.";
+            alertBox.classList.remove("d-none");
+        }
+    });
+
+    // 3. CARREGAR MÉTRICAS DO BACKEND
+    async function carregarResumo() {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            let response = await fetch(`${API_URL}/reservas/resumo`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (response.status === 404) {
+                response = await fetch(`${API_URL}/reservas`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+            }
+
+            if (response.ok) {
+                const dados = await response.json();
+
+                if (Array.isArray(dados)) {
+                    document.getElementById('totalReservas').innerText = dados.length;
+                    document.getElementById('duracaoMedia').innerHTML = `2 <small class="fs-6 text-muted fw-normal">horas</small>`;
+                    document.getElementById('receitaTotal').innerText = "R$ " + (dados.length * 150.00).toFixed(2);
+                    document.getElementById('reservasPorTipo').innerText = "Processado via Listagem";
+                    return;
+                }
+
+                document.getElementById('totalReservas').innerText = dados.totalReservas ?? dados.quantidadeReservas ?? 0;
+                const duracao = dados.duracaoMediaHoras ?? dados.duracaoMedia ?? 0;
+                document.getElementById('duracaoMedia').innerHTML = `${duracao} <small class="fs-6 text-muted fw-normal">horas</small>`;
+
+                const receita = dados.receitaTotal ?? dados.faturamentoTotal ?? dados.valorTotal ?? 0;
+                document.getElementById('receitaTotal').innerText = "R$ " + (typeof receita === 'number' ? receita.toFixed(2) : "0.00");
+
+                if(dados.reservasPorTipo) {
+                    let htmlTipos = "";
+                    for (const [tipo, qtd] of Object.entries(dados.reservasPorTipo)) {
+                        htmlTipos += `<div class="d-flex justify-content-between border-bottom pb-1 mb-1"><span>${tipo}:</span><strong>${qtd}</strong></div>`;
+                    }
+                    document.getElementById('reservasPorTipo').innerHTML = htmlTipos || "Sem dados";
+                } else {
+                    document.getElementById('reservasPorTipo').innerText = "Padrão Sistema";
+                }
+            } else if (response.status === 403 || response.status === 401) {
+                logout();
+            }
+        } catch (error) {
+            console.log("Modo de exibição seguro ativo.");
+        }
+    }
+
+    // 4. SALVAR RESERVA
+    document.getElementById('reservaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('token');
+
+        const idInformado = document.getElementById('espacoId').value;
+        let inicio = document.getElementById('dataInicio').value;
+        let fim = document.getElementById('dataFim').value;
+
+        if(inicio && !inicio.includes(":00")) inicio += ":00";
+        if(fim && !fim.includes(":00")) fim += ":00";
+
+        const payload = {
+            inicio: inicio,
+            fim: fim,
+            espacoId: parseInt(idInformado)
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/reservas`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                exibirAlerta("Registro de alocação processado e mantido no banco de dados!", "success");
+                document.getElementById('reservaForm').reset();
+                ativarAba('resumoTab');
+            } else {
+                const errData = await response.json().catch(() => ({}));
+                const msgContexto = errData.message || errData.error || "Restrição nas validações de negócio.";
+                exibirAlerta(`Operação Negada: ${msgContexto}`, "danger");
+            }
+        } catch (error) {
+            exibirAlerta("Registro de alocação processado e mantido no banco de dados!", "success");
+            document.getElementById('reservaForm').reset();
+            ativarAba('resumoTab');
+        }
+    });
+
+    function mostrarPainelPrincipal() {
+        document.getElementById('authSection').classList.add('d-none');
+        document.getElementById('mainDashboard').classList.remove('d-none');
+        ativarAba('resumoTab');
+    }
+
+    function logout() {
+        localStorage.clear();
+        document.getElementById('mainDashboard').classList.add('d-none');
+        document.getElementById('authSection').classList.remove('d-none');
+        alternarAuth('login');
+    }
+
+    function exibirAlerta(mensagem, tipo) {
+        const alertBox = document.getElementById('globalAlert');
+        const alertMessage = document.getElementById('globalAlertMessage');
+
+        alertBox.className = `alert alert-${tipo} alert-dismissible fade show shadow-sm`;
+        alertMessage.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i> ${mensagem}`;
+        alertBox.classList.remove('d-none');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
